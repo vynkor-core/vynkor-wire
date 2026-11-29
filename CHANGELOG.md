@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Breaking (Rust API):** `prost` 0.13 → 0.14 and `prost-build` 0.13 → 0.14. Generated types now implement prost 0.14's `Message`; dependents must move to prost 0.14 together with this release.
 - `zstd` 0.13 → 0.14, `nix` 0.31 → 0.32.
 
+### Fixed
+
+- `ActionResponseChunk` proto comment: a response stream ends with `SessionClose`, not with a second `ActionResponse` (comment-only; SDK vendored copies synced).
+
 No wire-format change.
 
 ## [0.0.4] - 2026-09-11
