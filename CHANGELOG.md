@@ -4,6 +4,15 @@ All notable changes to `vynkor-wire` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.0.5] - 2026-11-29
+
+### Changed
+
+- **Breaking (Rust API):** `prost` 0.13 → 0.14 and `prost-build` 0.13 → 0.14. Generated types now implement prost 0.14's `Message`; dependents must move to prost 0.14 together with this release.
+- `zstd` 0.13 → 0.14, `nix` 0.31 → 0.32.
+
+No wire-format change.
+
 ## [0.0.4] - 2026-09-11
 
 ### Changed
