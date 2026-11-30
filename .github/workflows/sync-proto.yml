@@ -7,10 +7,10 @@ name: proto-sync
 on:
   push:
     branches: [develop, main]
-    paths: ["proto/vynkor_protocol.proto"]
+    paths: ["proto/vynkor_protocol.proto", "testdata/golden_frames.json"]
   pull_request:
     branches: [develop, main]
-    paths: ["proto/vynkor_protocol.proto"]
+    paths: ["proto/vynkor_protocol.proto", "testdata/golden_frames.json"]
   workflow_dispatch:
 
 jobs:
@@ -34,6 +34,19 @@ jobs:
               fi
             else
               echo "? $sdk: no proto found at proto/vynkor_protocol.proto (skipped)"
+            fi
+          done
+          for sdk in vynkor-sdk-cpp vynkor-sdk-python; do
+            if gh api repos/vynkor-core/$sdk/contents/tests/golden/golden_frames.json --jq '.content' 2>/dev/null | base64 -d > /tmp/$sdk.golden.json 2>/dev/null; then
+              if cmp -s testdata/golden_frames.json /tmp/$sdk.golden.json; then
+                echo "✓ $sdk: golden frames in sync"
+              else
+                echo "✗ $sdk: golden frames DRIFT detected"
+                echo "  Run: scripts/sync-proto.sh"
+                drift=1
+              fi
+            else
+              echo "? $sdk: no tests/golden/golden_frames.json (skipped)"
             fi
           done
           if [ "${drift:-0}" = "1" ]; then
