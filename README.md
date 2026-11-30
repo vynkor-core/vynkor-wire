@@ -42,6 +42,18 @@ copy of `proto/vynkor_protocol.proto` instead; see
 [`vynkor-sdk-cpp`](https://github.com/vynkor-core/vynkor-sdk-cpp) and
 [`vynkor-sdk-python`](https://github.com/vynkor-core/vynkor-sdk-python).
 
+### Golden frames
+
+`testdata/golden_frames.json` pins codec behavior, not just the `.proto`
+text: wire bytes with their expected decode (flags, target, payload, MAC
+validity, fragment header, error kind), an HKDF/HMAC vector, and protobuf
+`Envelope` bytes with their canonical proto3 JSON. `tests/golden.rs`
+generates it and fails when it is stale (`VYNKOR_BLESS=1 cargo test --test
+golden` rewrites it). Both non-Rust SDKs vendor it byte-identical as
+`tests/golden/golden_frames.json` and run every vector through their own
+codec; `scripts/sync-proto.sh` copies it and the `proto-sync` workflow
+checks for drift.
+
 ## Protocol versioning
 
 The wire protocol version lives in two places that must stay in sync:
@@ -90,7 +102,8 @@ changes bump the **minor** (`0.2.x → 0.3.0`). Both the proto header and
    `vynkor-sdk-cpp/proto/` (byte-identical), and regenerate the Python
    binding via the kernel's `scripts/gen_proto_python.py`. The kernel's
    `tests/unit/test_proto_sync.rs` (R8-05) guards all three copies and the
-   `pb2` marker check.
+   `pb2` marker check. If framing or the proto changed, re-bless the golden
+   frames and sync them too (`scripts/sync-proto.sh` does both copies).
 3. `cargo publish` from this directory (requires a crates.io token in
    `~/.cargo/credentials.toml`).
 4. Update dependents: `vynkor-sdk` (Rust) bumps its `vynkor-wire`

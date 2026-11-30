@@ -4,6 +4,12 @@ All notable changes to `vynkor-wire` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+
+- Golden frames: `testdata/golden_frames.json` (wire bytes + expected decode, MAC vector, protobuf bytes + canonical JSON), generated and checked by `tests/golden.rs`. vynkor-sdk-cpp and vynkor-sdk-python vendor it and run the vectors in CI. Test-only; no API or wire change.
+
 ## [0.0.5] - 2026-11-29
 
 ### Changed
