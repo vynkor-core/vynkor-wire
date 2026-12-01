@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- Protocol **1.8**: `PermissionType` gains `PERMISSION_WIFI` (20), `PERMISSION_BLUETOOTH` (21), `PERMISSION_INPUT` (22), `PERMISSION_CAMERA` (23) and `PERMISSION_HOTKEY` (24), contiguous after 19 for the installer probe. `PROTOCOL_VERSION` is `"1.8"`. Additive; 1.5–1.7 peers are unaffected.
 - Golden frames: `testdata/golden_frames.json` (wire bytes + expected decode, MAC vector, protobuf bytes + canonical JSON), generated and checked by `tests/golden.rs`. vynkor-sdk-cpp and vynkor-sdk-python vendor it and run the vectors in CI. Test-only; no API or wire change.
 
 ## [0.0.5] - 2026-11-29
