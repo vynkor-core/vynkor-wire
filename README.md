@@ -83,6 +83,14 @@ stay contiguous because the kernel's `known_permissions()` probe
 consecutive misses — a gap ≥4 silently rejects installs of any plugin
 declaring a later value.
 
+**v1.8** continues them contiguously at 20 through 24:
+`PERMISSION_WIFI`, `PERMISSION_BLUETOOTH`, `PERMISSION_INPUT`,
+`PERMISSION_CAMERA`, `PERMISSION_HOTKEY` — for the `wifi`, `bluetooth`,
+`input` plugins, webcam capture and the hotkey plugin (which used
+`PERMISSION_SYSTEM` until now). A kernel built against an older crate
+does not know them, so plugins declaring them need a kernel that consumes
+this release.
+
 **0.2.4** (V-01, 2026-08-21) ships the opt-in `manifest` module — no proto
 change, header and `PROTOCOL_VERSION` untouched, **published to crates.io
 2026-08-21**. The kernel keeps consuming 0.2.3 until V-02 switches
