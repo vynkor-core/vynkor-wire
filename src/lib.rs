@@ -1,6 +1,6 @@
 // Wire protocol version. Mirrors the `// v 1.x` header comment in
 // proto/vynkor_protocol.proto — bump both together on any protocol change.
-pub const PROTOCOL_VERSION: &str = "1.8";
+pub const PROTOCOL_VERSION: &str = "1.9";
 
 pub mod error;
 pub mod framing;
@@ -9,6 +9,8 @@ pub mod socket;
 
 // opt-in plugin-manifest module (V-01): shared by kernel + vynm, off by
 // default so SDK consumers compile neither serde_json nor semver.
+#[cfg(feature = "manifest")]
+pub mod interfaces;
 #[cfg(feature = "manifest")]
 pub mod manifest;
 pub mod proto {

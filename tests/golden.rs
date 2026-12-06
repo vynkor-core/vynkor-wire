@@ -189,6 +189,7 @@ fn proto_vectors() -> Vec<(&'static str, Envelope, Value)> {
                     timeout_ms: 5000,
                     streaming: true,
                     caller_plugin_id: "phone".into(),
+                    target_plugin: String::new(),
                 }),
             ),
             json!({"messageId": "m-2", "timestamp": "1700000000000", "senderId": "phone",

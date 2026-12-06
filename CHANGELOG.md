@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-06
+
+### Added
+
+- Protocol **1.9**: `ActionRequest.target_plugin` (field 7). Empty = route by action name as before; set = deliver to exactly that plugin or fail with `ACTION_NOT_FOUND`. Lets a caller pick one of several plugins that declare the same action (FND-01). Additive; an older kernel ignores it.
+- `interfaces` module (`manifest` feature): a compiled-in catalog of named, versioned action sets from `interfaces/*.json` — `stt@1` and `tts@1` to start. `catalog()`, `lookup("stt@1")`, `interfaces_of(action)`, `check_implements(reference, declared)`.
+- `InstallManifest` gains `implements` (interfaces the plugin claims; `validate_manifest` refuses an unknown interface or a missing action) and `uses` (optional dependencies, FND-02; parsed, not enforced).
+
+### Changed
+
+- **Breaking (Rust API):** `ActionRequest` has a new field; struct literals must add `target_plugin` (or use `..Default::default()`). Encoding of existing messages is unchanged; the golden frames are byte-identical.
+
 ## [0.0.5] - 2026-12-01
 
 ### Added

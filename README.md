@@ -91,6 +91,14 @@ declaring a later value.
 does not know them, so plugins declaring them need a kernel that consumes
 this release.
 
+**v1.9** adds `ActionRequest.target_plugin`: route to exactly one
+provider when several plugins declare the same action. Which plugin
+serves an action normally comes from the kernel config
+(`providers: { stt: speech }`); the names it groups are the
+**interfaces** in `interfaces/*.json` (`stt@1`, `tts@1`), compiled into the
+`manifest` feature's `interfaces` module and claimed by a plugin with
+`"implements": ["stt@1"]`.
+
 **0.2.4** (V-01, 2026-08-21) ships the opt-in `manifest` module — no proto
 change, header and `PROTOCOL_VERSION` untouched, **published to crates.io
 2026-08-21**. The kernel keeps consuming 0.2.3 until V-02 switches
