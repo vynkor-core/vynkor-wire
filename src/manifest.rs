@@ -68,6 +68,14 @@ pub struct InstallManifest {
     /// Plugin IDs that must be loaded and registered before this plugin starts.
     #[serde(default)]
     pub requires: Vec<String>,
+    /// Optional dependencies (FND-02): the plugin degrades without them.
+    /// Not enforced at load; `vyn doctor` reports the missing ones.
+    #[serde(default)]
+    pub uses: Vec<String>,
+    /// Interfaces this plugin implements, `name@version` (FND-01). Checked
+    /// against [`crate::interfaces`]: every action of each must be declared.
+    #[serde(default)]
+    pub implements: Vec<String>,
     /// Manifest v2 extraction allowlist: the archive entries to extract into
     /// the plugin dir. Empty = not declared (legacy extract-everything).
     #[serde(default)]
@@ -240,6 +248,23 @@ pub fn validate_manifest(
                     }
                 }
             }
+        }
+    }
+
+    // FND-01: an `implements` claim must name a known interface and the
+    // plugin must declare all of its actions — the kernel routes those
+    // actions to it when the operator picks it as the provider.
+    if !manifest.implements.is_empty() {
+        let declared: Vec<&str> = manifest
+            .actions
+            .iter()
+            .flatten()
+            .map(ActionSpec::name)
+            .collect();
+        for reference in &manifest.implements {
+            crate::interfaces::check_implements(reference, &declared).map_err(|e| {
+                WireError::Internal(format!("Plugin '{}' {e}.", manifest.plugin_id))
+            })?;
         }
     }
 

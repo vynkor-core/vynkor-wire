@@ -492,3 +492,38 @@ fn validate_manifest_honors_injected_resolver() {
     )
     .is_ok());
 }
+
+// FND-01/02: `implements` must name a catalog interface and the plugin must
+// declare every one of its actions; `uses` is parsed and not enforced.
+#[test]
+fn implements_and_uses() {
+    let dir = tempdir().unwrap();
+    let base = |implements: &str, actions: &str| {
+        format!(
+            r#"{{"plugin_id":"speech","version":"0.2.0","permissions":[],"binary":"speech",
+               "kernel_compatibility_range":{{"min":"0.1.0","max":"*"}},
+               "uses":["secrets"],"implements":[{implements}],"actions":[{actions}]}}"#
+        )
+    };
+    let stt = r#""stt_listen_start","stt_listen_stop","stt_models","stt_transcribe""#;
+
+    write_manifest(dir.path(), &base(r#""stt@1""#, stt));
+    let m = validate_manifest(&dir.path().join("plugin.json"), None, default_resolver).unwrap();
+    assert_eq!(m.implements, ["stt@1"]);
+    assert_eq!(m.uses, ["secrets"]);
+
+    write_manifest(
+        dir.path(),
+        &base(r#""stt@1""#, r#""stt_models","stt_transcribe""#),
+    );
+    let err = validate_manifest(&dir.path().join("plugin.json"), None, default_resolver)
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("stt_listen_start"), "{err}");
+
+    write_manifest(dir.path(), &base(r#""weather@1""#, stt));
+    let err = validate_manifest(&dir.path().join("plugin.json"), None, default_resolver)
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("unknown interface"), "{err}");
+}
