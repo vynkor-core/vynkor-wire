@@ -57,3 +57,6 @@ jobs:
 
       - name: Format check
         run: cargo fmt --check
+
+      - name: wire-conformance lists its scenarios
+        run: cargo run -q --features conformance --bin wire-conformance -- --list

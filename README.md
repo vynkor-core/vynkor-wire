@@ -54,6 +54,20 @@ golden` rewrites it). Both non-Rust SDKs vendor it byte-identical as
 codec; `scripts/sync-proto.sh` copies it and the `proto-sync` workflow
 checks for drift.
 
+### Behaviour: `wire-conformance`
+
+Golden frames check bytes; `wire-conformance` (feature `conformance`)
+checks behaviour. It is a fake kernel that starts an SDK's conformance
+plugin and runs nine scenarios at it: disconnect, shutdown, a 1000-request
+burst, fragmented and compressed 900 KiB requests, events during requests,
+a slow handler, the confirmation gate and frame MACs. Each SDK runs it in
+CI. Contract and scenarios: [docs/CONFORMANCE.md](docs/CONFORMANCE.md).
+
+```sh
+cargo install vynkor-wire --features conformance --bin wire-conformance
+wire-conformance -- python examples/conformance_plugin.py
+```
+
 ## Protocol versioning
 
 The wire protocol version lives in two places that must stay in sync:
