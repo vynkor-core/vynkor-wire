@@ -31,5 +31,5 @@ fn v1_8_permissions_keep_their_names() {
         assert_eq!(p.as_str_name(), name);
         assert_eq!(PermissionType::from_str_name(name), Some(p));
     }
-    assert_eq!(vynkor_wire::PROTOCOL_VERSION, "1.9");
+    assert_eq!(vynkor_wire::PROTOCOL_VERSION, "1.10");
 }
