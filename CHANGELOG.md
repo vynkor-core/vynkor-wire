@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-08
+
+### Added
+
+- `wire-conformance` binary behind the new `conformance` feature: a scripted fake kernel that runs nine behaviour scenarios against an SDK's conformance plugin (register, burst, disconnect, shutdown, large/fragmented, events during requests, slow handler, confirmation gate, frame MAC). Contract and scenarios: `docs/CONFORMANCE.md` (FND-04). Install with `cargo install vynkor-wire --features conformance --bin wire-conformance`. The library and the protocol are unchanged.
+
 ## [0.0.6] - 2026-12-06
 
 ### Added
