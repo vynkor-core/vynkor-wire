@@ -198,6 +198,7 @@ impl Conn {
                         event_type: TICK_EVENT.into(),
                         payload_json: format!("{{\"n\":{i}}}").into_bytes(),
                         retry_count: 0,
+                        ..Default::default()
                     }))
                     .await?;
                 }
