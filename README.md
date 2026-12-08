@@ -113,6 +113,11 @@ serves an action normally comes from the kernel config
 `manifest` feature's `interfaces` module and claimed by a plugin with
 `"implements": ["stt@1"]`.
 
+**v1.10** adds `Event.cursor` and `Subscribe.since` for cross-kernel
+events: a host kernel streams a bridged device kernel its subscribed
+events in store order, each with an opaque cursor, and resumes from the
+device's `since` after a reconnect. Plugins never set or see either field.
+
 **0.2.4** (V-01, 2026-08-21) ships the opt-in `manifest` module — no proto
 change, header and `PROTOCOL_VERSION` untouched, **published to crates.io
 2026-08-21**. The kernel keeps consuming 0.2.3 until V-02 switches

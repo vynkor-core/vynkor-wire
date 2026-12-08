@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.0.8] - 2026-12-08
+
+### Added
+
+- Protocol **1.10**: `Event.cursor` (field 5) and `Subscribe.since` (field 2) for cross-kernel event subscriptions (FND-10). A host kernel streams a bridged device kernel the events it subscribed to in store order, each stamped with an opaque `cursor`; after a reconnect the device sends the last cursor it applied as `since` and the host replays what it missed. Both fields are empty on ordinary plugin traffic; older peers ignore them.
+
+### Changed
+
+- **Breaking (Rust API):** `Event` and `Subscribe` have new fields; struct literals must add them (or use `..Default::default()`). Encoding of existing messages is unchanged; the golden frames are byte-identical.
+
 ## [0.0.7] - 2026-12-08
 
 ### Added
