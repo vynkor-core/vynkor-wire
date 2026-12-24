@@ -1,14 +1,21 @@
 # vynkor-wire
 
+The protocol of [Vynkor](https://vynkor.win): message frames, their signatures, the default
+socket path and the generated Protobuf types. The kernel and the Rust SDK are built on this
+crate; the Python and C++ SDKs carry a copy of its `.proto` and pass the same tests.
+
 [![crates.io](https://img.shields.io/crates/v/vynkor-wire.svg)](https://crates.io/crates/vynkor-wire)
 [![docs.rs](https://img.shields.io/badge/docs.rs-vynkor--wire-blue)](https://docs.rs/vynkor-wire)
-[![CI](https://github.com/vynkor-core/vynkor-wire/actions/workflows/ci.yml/badge.svg)](https://github.com/vynkor-core/vynkor-wire/actions/workflows/ci.yml)
+[![CI](https://github.com/vynkor-core/vynkor-wire/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/vynkor-core/vynkor-wire/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT%20or%20Apache--2.0-blue)](#license)
 
-Shared wire-protocol crate for [Vynkor](https://github.com/vynkor-core/vynkor):
-frame framing, frame authentication, socket-path defaults, and the generated
-Protobuf types. This is the protocol surface the Vynkor kernel and its SDKs
-both build on, so a plugin author can depend on `vynkor-wire` alone instead
-of pulling in the whole kernel crate.
+> Writing a plugin? Take an SDK: [Rust](https://github.com/vynkor-core/vynkor-sdk), [Python](https://github.com/vynkor-core/vynkor-sdk-python) or
+> [C++](https://github.com/vynkor-core/vynkor-sdk-cpp). This crate is for the kernel, for SDKs and for a new language.
+
+[Frame format](https://github.com/vynkor-core/vynkor/blob/develop/docs/FRAMING.md) ·
+[Compatibility](https://github.com/vynkor-core/vynkor/blob/develop/docs/COMPATIBILITY.md) ·
+[Changelog](CHANGELOG.md) ·
+[Conformance tests](docs/CONFORMANCE.md)
 
 ## What's inside
 
@@ -33,8 +40,8 @@ of pulling in the whole kernel crate.
 
 ## Who uses this
 
-- The `vynkor` kernel (path dependency, re-exports/wraps this crate's API
-  so kernel call sites see no behavior change).
+- The `vynkor` kernel.
+- `vynm`, for plugin manifests.
 - `vynkor-sdk` (Rust), via the published crates.io version.
 
 C++ and Python SDKs can't depend on a Cargo crate directly — they vendor a
@@ -75,58 +82,11 @@ The wire protocol version lives in two places that must stay in sync:
 - the `// v 1.x` header comment in `proto/vynkor_protocol.proto`, and
 - `vynkor_wire::PROTOCOL_VERSION` (a `&str` exported from `src/lib.rs`).
 
-**v1.6** (D-01, 2026-08-14) adds device identity + versioning + `user_id` +
-the AI tool schema, one additive bump: `PluginRegister` gains `device_id`,
-`os` (`DeviceOs`), `arch`, `os_version`, `capabilities[]`, `protocol_version`
-(semver), `user_id`; `PluginManifest` gains `platforms[]` and `action_specs[]`
-(`ActionSpec { name, description, params_schema, risk, requires_confirmation }`
-+ `ActionRisk`); new `DeviceInfo { device_id, os, arch, os_version,
-capabilities, last_seen, state }` + `DeviceState` for registry/discovery.
-Shipped as **0.2.3** (patch — additive per the rule above), **published to
-crates.io 2026-08-14**. The kernel continues to consume published 0.2.2 until
-D-03 wires the fields up (then bumps the requirement to 0.2.3 — no
-`[patch.crates-io]` override needed); vendored SDK copies re-synced
-byte-identical.
-
-**v1.4** adds five `PermissionType` values — 15 through 19:
-`PERMISSION_SECRETS`, `PERMISSION_CLIPBOARD`, `PERMISSION_LAUNCH`,
-`PERMISSION_SCREEN`, `PERMISSION_HOME` — covering the planned
-`secrets`/`clipboard`/`launcher`/`screenshot`/`home` plugins. The values
-stay contiguous because the kernel's `known_permissions()` probe
-(`vynkor/src/marketplace/installer.rs`) walks enum codes and stops after 4
-consecutive misses — a gap ≥4 silently rejects installs of any plugin
-declaring a later value.
-
-**v1.8** continues them contiguously at 20 through 24:
-`PERMISSION_WIFI`, `PERMISSION_BLUETOOTH`, `PERMISSION_INPUT`,
-`PERMISSION_CAMERA`, `PERMISSION_HOTKEY` — for the `wifi`, `bluetooth`,
-`input` plugins, webcam capture and the hotkey plugin (which used
-`PERMISSION_SYSTEM` until now). A kernel built against an older crate
-does not know them, so plugins declaring them need a kernel that consumes
-this release.
-
-**v1.9** adds `ActionRequest.target_plugin`: route to exactly one
-provider when several plugins declare the same action. Which plugin
-serves an action normally comes from the kernel config
-(`providers: { stt: speech }`); the names it groups are the
-**interfaces** in `interfaces/*.json` (`stt@1`, `tts@1`), compiled into the
-`manifest` feature's `interfaces` module and claimed by a plugin with
-`"implements": ["stt@1"]`.
-
-**v1.10** adds `Event.cursor` and `Subscribe.since` for cross-kernel
-events: a host kernel streams a bridged device kernel its subscribed
-events in store order, each with an opaque cursor, and resumes from the
-device's `since` after a reconnect. Plugins never set or see either field.
-
-**0.2.4** (V-01, 2026-08-21) ships the opt-in `manifest` module — no proto
-change, header and `PROTOCOL_VERSION` untouched, **published to crates.io
-2026-08-21**. The kernel keeps consuming 0.2.3 until V-02 switches
-`loader.rs` to `vynkor_wire::manifest` (then bumps the requirement to 0.2.4 —
-no `[patch.crates-io]` override needed).
+What each version added is in [CHANGELOG.md](CHANGELOG.md). Permission numbers stay contiguous:
+an old installer stops looking after a gap.
 
 Crate version tracks the wire protocol. Additive changes (new enum values,
-new optional fields) bump the **patch** (`0.2.0 → 0.2.1`); breaking wire
-changes bump the **minor** (`0.2.x → 0.3.0`). Both the proto header and
+new optional fields) bump the **patch**; breaking wire changes bump the **minor**. Both the proto header and
 `PROTOCOL_VERSION` are bumped in the same commit as `Cargo.toml`.
 
 ### Releasing a new version
@@ -151,9 +111,4 @@ Rust 1.85.0.
 
 ## License
 
-Licensed under either of
-
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
-- MIT license ([LICENSE-MIT](LICENSE-MIT))
-
-at your option.
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
